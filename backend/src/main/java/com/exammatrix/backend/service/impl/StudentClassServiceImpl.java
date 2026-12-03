@@ -44,16 +44,7 @@ public class StudentClassServiceImpl implements StudentClassService {
     public List<UserResponse> getAvailableTeachers() {
         currentUserService.getCurrentUser();
         return userRepository.findByRole_NameIgnoreCaseAndStatusOrderByFullNameAsc("TEACHER", UserStatus.ACTIVE).stream()
-                .map(u -> new UserResponse(
-                        u.getId(),
-                        u.getUsername(),
-                        u.getEmail(),
-                        u.getFullName(),
-                        u.getRole().getName(),
-                        u.getStatus(),
-                        u.getCreatedAt(),
-                        u.getUpdatedAt()
-                ))
+                .map(UserResponse::from)
                 .toList();
     }
 

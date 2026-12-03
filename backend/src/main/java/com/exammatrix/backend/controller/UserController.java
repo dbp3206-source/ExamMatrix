@@ -6,6 +6,7 @@ import com.exammatrix.backend.dto.request.UpdateUserRequest;
 import com.exammatrix.backend.dto.request.UpdateUserStatusRequest;
 import com.exammatrix.backend.dto.response.PageResponse;
 import com.exammatrix.backend.dto.response.StudentNameWarningResponse;
+import com.exammatrix.backend.dto.response.UserDetailResponse;
 import com.exammatrix.backend.dto.response.UserResponse;
 import com.exammatrix.backend.entity.enums.UserStatus;
 import com.exammatrix.backend.service.StudentNameWarningService;
@@ -56,6 +57,11 @@ public class UserController {
         UserResponse response = userService.getUserById(id);
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}/detail")
+    public ResponseEntity<UserDetailResponse> getUserDetailById(@PathVariable("id") UUID id) {
+        return ResponseEntity.ok(userService.getUserDetailById(id));
     }
 
     @PostMapping

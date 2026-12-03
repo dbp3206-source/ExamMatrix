@@ -51,10 +51,7 @@ public class AdminResultsService {
                         || (u.getFullName() != null && u.getFullName().toLowerCase(Locale.ROOT).contains(q))
                         || (u.getEmail() != null && u.getEmail().toLowerCase(Locale.ROOT).contains(q))
                         || (u.getUsername() != null && u.getUsername().toLowerCase(Locale.ROOT).contains(q)))
-                .map(u -> new UserResponse(
-                        u.getId(), u.getUsername(), u.getEmail(), u.getFullName(),
-                        u.getRole().getName(), u.getStatus(), u.getCreatedAt(), u.getUpdatedAt()
-                ))
+                .map(UserResponse::from)
                 .toList();
     }
 

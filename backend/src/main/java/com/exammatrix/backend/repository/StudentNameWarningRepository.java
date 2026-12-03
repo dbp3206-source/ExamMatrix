@@ -15,4 +15,6 @@ public interface StudentNameWarningRepository extends JpaRepository<StudentNameW
     Optional<StudentNameWarning> findByIdAndStudent_Id(UUID id, UUID studentId);
 
     long countByStudent_IdAndReadFalse(UUID studentId);
+
+    long countBySender_Id(UUID senderId);
 }

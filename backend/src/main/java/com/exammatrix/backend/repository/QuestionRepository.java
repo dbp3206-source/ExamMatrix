@@ -154,6 +154,8 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
 
     boolean existsByChapter_Id(Integer chapterId);
 
+    long countByTeacher_Id(UUID teacherId);
+
     @Query("""
         SELECT s.id, s.name, COUNT(q.id)
         FROM Question q

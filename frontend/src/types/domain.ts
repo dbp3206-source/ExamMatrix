@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
-export type UserRole = 'ADMIN' | 'TEACHER' | 'STUDENT'
+export type UserRole = 'ADMIN' | 'CONTENT_ADMIN' | 'USER_ADMIN' | 'TEACHER' | 'STUDENT'
+export type UserStatus = 'ACTIVE' | 'LOCKED'
+export type UserAuthMethod = 'GOOGLE' | 'PASSWORD'
+export type ClassJoinMode = 'CLOSED' | 'REQUEST_OPEN' | 'REQUEST_WITH_PASSWORD'
+export type FeedbackCategory = 'SYSTEM_FEEDBACK' | 'SUBJECT_REQUEST' | 'EXAM_REQUEST' | 'OTHER'
 export type ExamType = 'OBJECTIVE' | 'ESSAY'
 export type AccessType = 'PUBLIC' | 'PRIVATE'
 export type DifficultyLevel = 'EASY' | 'MEDIUM' | 'HARD'
@@ -152,6 +156,152 @@ export interface TeacherProfileItem {
   id: string
   fullName: string
   email: string
+}
+
+export interface UserListItem {
+  id: string
+  username: string
+  email: string
+  fullName: string
+  role: UserRole | string
+  status: UserStatus | string
+  authMethod?: UserAuthMethod | string
+  googleLinked?: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export interface UserTeacherClassInfo {
+  id: string
+  name: string
+  classCode: string
+  joinMode: ClassJoinMode | string
+  hasJoinPassword: boolean
+  approvedStudentCount: number
+  pendingStudentCount: number
+  createdAt?: string | null
+  updatedAt?: string | null
+}
+
+export interface UserActivitySummary {
+  questionsCreated: number
+  examMatricesCreated: number
+  examPapersCreated: number
+  questionImportsCount: number
+  essaysGradedCount: number
+  feedbacksReceivedCount: number
+  nameWarningsSentCount: number
+  examAttemptsTotal: number
+  examAttemptsCompleted: number
+  highestScoreOnTen?: number | null
+  averageScoreOnTen?: number | null
+  feedbacksSentCount: number
+  nameWarningsReceivedCount: number
+  unreadNameWarningsCount: number
+}
+
+export interface UserVisitSessionItem {
+  id: string
+  roleName: string
+  visitDate: string
+  startedAt: string
+  lastActivityAt: string
+}
+
+export interface UserClassAssignmentItem {
+  id: string
+  teacherId?: string | null
+  teacherName?: string | null
+  teacherEmail?: string | null
+  classId?: string | null
+  className?: string | null
+  classCode?: string | null
+  status: ClassroomRequestStatus | string
+  requestedAt?: string | null
+  reviewedAt?: string | null
+  reviewedByName?: string | null
+  decisionNote?: string | null
+}
+
+export interface UserClassStudentItem {
+  assignmentId: string
+  studentId?: string | null
+  studentName?: string | null
+  studentUsername?: string | null
+  studentEmail?: string | null
+  className?: string | null
+  status: ClassroomRequestStatus | string
+  requestedAt?: string | null
+  reviewedAt?: string | null
+}
+
+export interface UserExamAttemptItem {
+  attemptId: string
+  paperId?: string | null
+  paperTitle?: string | null
+  examCode?: string | null
+  subjectName?: string | null
+  examType?: ExamType | string | null
+  attemptNumber: number
+  status: AttemptStatus | string
+  score?: number | null
+  maxScore?: number | null
+  scoreOnTen?: number | null
+  className?: string | null
+  teacherName?: string | null
+  gradedByName?: string | null
+  startedAt?: string | null
+  submittedAt?: string | null
+  gradedAt?: string | null
+}
+
+export interface UserNameWarningItem {
+  id: string
+  senderId?: string | null
+  senderName: string
+  reason: string
+  read: boolean
+  createdAt?: string | null
+}
+
+export interface UserFeedbackItem {
+  id: string
+  category: FeedbackCategory | string
+  title: string
+  content: string
+  readByAdmin: boolean
+  recipientTeacherNames: string[]
+  createdAt?: string | null
+}
+
+export interface UserDetailResponse {
+  id: string
+  username: string
+  email: string
+  fullName: string
+  roleId?: number | null
+  role: UserRole | string
+  status: UserStatus | string
+  authMethod: UserAuthMethod | string
+  authMethodLabel: string
+  googleLinked: boolean
+  googleSubject?: string | null
+  passwordLoginEnabled: boolean
+  sessionVersion: string
+  sessionRotated: boolean
+  createdAt?: string | null
+  updatedAt?: string | null
+  totalVisitSessions: number
+  lastActivityAt?: string | null
+  lastVisitStartedAt?: string | null
+  teacherClass?: UserTeacherClassInfo | null
+  activitySummary: UserActivitySummary
+  recentVisitSessions: UserVisitSessionItem[]
+  classAssignments: UserClassAssignmentItem[]
+  managedStudents: UserClassStudentItem[]
+  examAttempts: UserExamAttemptItem[]
+  nameWarnings: UserNameWarningItem[]
+  feedbacks: UserFeedbackItem[]
 }
 
 export interface TeacherRequestRecord {

@@ -75,6 +75,27 @@ export const roleLabel = (value) => {
   return 'Giáo viên bộ môn'
 }
 
+export const authMethodMeta = (value) => {
+  if (value === 'GOOGLE') {
+    return { value: 'GOOGLE', label: 'Đăng nhập bằng Google', shortLabel: 'Google', variant: 'info' }
+  }
+  return { value: 'PASSWORD', label: 'Tên đăng nhập & Mật khẩu', shortLabel: 'Mật khẩu', variant: 'indigo' }
+}
+
+export const classJoinModeLabel = (value) => {
+  if (value === 'REQUEST_OPEN') return 'Mở đăng ký (chờ duyệt)'
+  if (value === 'REQUEST_WITH_PASSWORD') return 'Yêu cầu mật khẩu lớp'
+  return 'Đang đóng'
+}
+
+export const feedbackCategoryLabel = (value) => {
+  if (value === 'SYSTEM_FEEDBACK') return 'Góp ý hệ thống'
+  if (value === 'SUBJECT_REQUEST') return 'Đề xuất môn học'
+  if (value === 'EXAM_REQUEST') return 'Đề xuất đề thi'
+  if (value === 'OTHER') return 'Khác'
+  return value || '—'
+}
+
 export const REQUEST_STATUSES = [
   { value: 'PENDING', label: 'Chờ duyệt', tone: 'warning' },
   { value: 'APPROVED', label: 'Đã duyệt', tone: 'success' },

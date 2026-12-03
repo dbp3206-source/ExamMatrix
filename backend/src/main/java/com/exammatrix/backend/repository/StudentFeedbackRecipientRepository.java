@@ -18,4 +18,6 @@ public interface StudentFeedbackRecipientRepository extends JpaRepository<Studen
     Optional<StudentFeedbackRecipient> findByFeedback_IdAndTeacher_Id(UUID feedbackId, UUID teacherId);
 
     long countByTeacher_IdAndReadFalse(UUID teacherId);
+
+    long countByTeacher_Id(UUID teacherId);
 }

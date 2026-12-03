@@ -228,4 +228,32 @@ public interface StudentExamAttemptRepository extends JpaRepository<StudentExamA
             @Param("teacherId") UUID teacherId,
             @Param("studentIds") Collection<UUID> studentIds
     );
+
+    long countByGradedBy_Id(UUID gradedById);
+
+    long countByStudent_Id(UUID studentId);
+
+    long countByStudent_IdAndStatus(UUID studentId, AttemptStatus status);
+
+    @EntityGraph(attributePaths = {
+        "examPaper",
+        "examPaper.examMatrix",
+        "examPaper.examMatrix.subject",
+        "teacher",
+        "gradedBy",
+        "teacherClass"
+    })
+    @Query("select a from StudentExamAttempt a where a.student.id = :studentId order by a.startedAt desc, a.id desc")
+    Page<StudentExamAttempt> findDetailedByStudentId(@Param("studentId") UUID studentId, Pageable pageable);
+
+    @Query("""
+        select a.score, a.maxScore, a.scoreOnTen
+        from StudentExamAttempt a
+        where a.student.id = :studentId
+          and a.status = :status
+        """)
+    List<Object[]> findScoreTuplesByStudentIdAndStatus(
+            @Param("studentId") UUID studentId,
+            @Param("status") AttemptStatus status
+    );
 }

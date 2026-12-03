@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createSampleDocxBlob } from '../src/utils/docxSample.js'
 import { parsePaperCount } from '../src/utils/paperCount.js'
 import { isPublicAuthUrl, resolvePostLoginTarget, shouldInvalidateSessionOnAuthError } from '../src/utils/authHelpers.js'
-import { DIFFICULTIES, attemptStatusMeta, getSubjectPreset, scoreCardTone } from '../src/constants/index.js'
+import { DIFFICULTIES, attemptStatusMeta, authMethodMeta, classJoinModeLabel, feedbackCategoryLabel, getSubjectPreset, scoreCardTone } from '../src/constants/index.js'
 
 test('createSampleDocxBlob generates a valid ZIP/DOCX blob containing all 4 question types', async () => {
   const blob = createSampleDocxBlob()
@@ -133,4 +133,20 @@ test('shouldInvalidateSessionOnAuthError only invalidates matching active sessio
     urlPath: '/auth/logout',
     status: 401,
   }), false)
+})
+
+test('user detail metadata helpers format authMethod, class join modes, and feedback categories', () => {
+  assert.equal(authMethodMeta('GOOGLE').label, 'Đăng nhập bằng Google')
+  assert.equal(authMethodMeta('GOOGLE').shortLabel, 'Google')
+  assert.equal(authMethodMeta('PASSWORD').label, 'Tên đăng nhập & Mật khẩu')
+  assert.equal(authMethodMeta(undefined).shortLabel, 'Mật khẩu')
+
+  assert.equal(classJoinModeLabel('CLOSED'), 'Đang đóng')
+  assert.equal(classJoinModeLabel('REQUEST_OPEN'), 'Mở đăng ký (chờ duyệt)')
+  assert.equal(classJoinModeLabel('REQUEST_WITH_PASSWORD'), 'Yêu cầu mật khẩu lớp')
+
+  assert.equal(feedbackCategoryLabel('SYSTEM_FEEDBACK'), 'Góp ý hệ thống')
+  assert.equal(feedbackCategoryLabel('SUBJECT_REQUEST'), 'Đề xuất môn học')
+  assert.equal(feedbackCategoryLabel('EXAM_REQUEST'), 'Đề xuất đề thi')
+  assert.equal(feedbackCategoryLabel('OTHER'), 'Khác')
 })

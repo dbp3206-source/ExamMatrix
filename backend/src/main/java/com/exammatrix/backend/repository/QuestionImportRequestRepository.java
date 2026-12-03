@@ -8,4 +8,6 @@ import java.util.UUID;
 
 public interface QuestionImportRequestRepository extends JpaRepository<QuestionImportRequest, UUID> {
     Optional<QuestionImportRequest> findByActor_IdAndRequestId(UUID actorId, UUID requestId);
+
+    long countByActor_Id(UUID actorId);
 }

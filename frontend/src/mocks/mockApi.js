@@ -42,7 +42,11 @@ const read = () => {
   return structuredClone(seedData)
 }
 const write = (db) => localStorage.setItem(STORAGE_KEY, JSON.stringify(db))
-const publicUser = ({ password: _password, ...user }) => user
+const publicUser = ({ password: _password, ...user }) => ({
+  ...user,
+  authMethod: user.googleSubject ? 'GOOGLE' : 'PASSWORD',
+  googleLinked: Boolean(user.googleSubject),
+})
 const fail = (message, fieldErrors = {}, status = 400) => Promise.reject({ message, fieldErrors, status })
 const page = (items, params = {}) => {
   const current = Math.max(Number(params.page) || 0, 0)
@@ -111,6 +115,129 @@ export const mockApi = {
     return wait(page(items, params))
   },
   getUser: (id) => wait(publicUser(read().users.find((item) => item.id === id))),
+  async getUserDetail(id) {
+    const db = read()
+    const target = db.users.find((item) => item.id === id)
+    if (!target) return fail('Không tìm thấy người dùng', {}, 404)
+    const googleLinked = Boolean(target.googleSubject)
+    const teacherClass = (db.classes || []).find((c) => c.teacherId === target.id)
+    const studentAssignments = (db.assignments || []).filter((a) => a.studentId === target.id)
+    const teacherAssignments = (db.assignments || []).filter((a) => a.teacherId === target.id)
+    const studentAttempts = (db.attempts || []).filter((a) => a.studentId === target.id)
+    const completedScores = studentAttempts
+      .filter((a) => a.status === 'COMPLETED' && a.score != null && a.maxScore > 0)
+      .map((a) => Math.min(10, Math.max(0, (Number(a.score) * 10) / Number(a.maxScore))))
+    const highestScoreOnTen = completedScores.length ? Math.max(...completedScores) : null
+    const averageScoreOnTen = completedScores.length
+      ? Number((completedScores.reduce((sum, s) => sum + s, 0) / completedScores.length).toFixed(2))
+      : null
+    const teacherMatrices = (db.matrices || []).filter((m) => m.teacherId === target.id)
+    const teacherMatrixIds = new Set(teacherMatrices.map((m) => m.id))
+    return wait({
+      ...publicUser(target),
+      roleId: null,
+      authMethodLabel: googleLinked ? 'Đăng nhập bằng Google' : 'Tên đăng nhập & Mật khẩu',
+      googleSubject: target.googleSubject || null,
+      passwordLoginEnabled: !googleLinked,
+      sessionVersion: target.sessionVersion || '0',
+      sessionRotated: Boolean(target.sessionVersion),
+      totalVisitSessions: 0,
+      lastActivityAt: null,
+      lastVisitStartedAt: null,
+      teacherClass: teacherClass
+        ? {
+            id: teacherClass.id,
+            name: teacherClass.name,
+            classCode: teacherClass.classCode,
+            joinMode: teacherClass.joinMode || (teacherClass.joinPassword ? 'REQUEST_WITH_PASSWORD' : 'CLOSED'),
+            hasJoinPassword: Boolean(teacherClass.joinPassword),
+            approvedStudentCount: teacherAssignments.filter((a) => a.status === 'APPROVED').length,
+            pendingStudentCount: teacherAssignments.filter((a) => a.status === 'PENDING').length,
+            createdAt: teacherClass.createdAt || null,
+            updatedAt: teacherClass.updatedAt || null,
+          }
+        : null,
+      activitySummary: {
+        questionsCreated: (db.questions || []).filter((q) => q.teacherId === target.id).length,
+        examMatricesCreated: teacherMatrices.length,
+        examPapersCreated: (db.papers || []).filter((p) => teacherMatrixIds.has(p.matrixId)).length,
+        questionImportsCount: 0,
+        essaysGradedCount: 0,
+        feedbacksReceivedCount: 0,
+        nameWarningsSentCount: 0,
+        examAttemptsTotal: studentAttempts.length,
+        examAttemptsCompleted: studentAttempts.filter((a) => a.status === 'COMPLETED').length,
+        highestScoreOnTen,
+        averageScoreOnTen,
+        feedbacksSentCount: 0,
+        nameWarningsReceivedCount: 0,
+        unreadNameWarningsCount: 0,
+      },
+      recentVisitSessions: [],
+      classAssignments: studentAssignments.map((a) => {
+        const cls = (db.classes || []).find((c) => c.id === a.classId)
+        const teacher = db.users.find((u) => u.id === a.teacherId)
+        return {
+          id: a.id,
+          teacherId: a.teacherId,
+          teacherName: teacher?.fullName || null,
+          teacherEmail: teacher?.email || null,
+          classId: a.classId || null,
+          className: cls?.name || null,
+          classCode: cls?.classCode || null,
+          status: a.status,
+          requestedAt: a.requestedAt || null,
+          reviewedAt: a.reviewedAt || null,
+          reviewedByName: teacher?.fullName || null,
+          decisionNote: a.decisionNote || null,
+        }
+      }),
+      managedStudents: teacherAssignments.map((a) => {
+        const student = db.users.find((u) => u.id === a.studentId)
+        const cls = (db.classes || []).find((c) => c.id === a.classId)
+        return {
+          assignmentId: a.id,
+          studentId: a.studentId,
+          studentName: student?.fullName || null,
+          studentUsername: student?.username || null,
+          studentEmail: student?.email || null,
+          className: cls?.name || null,
+          status: a.status,
+          requestedAt: a.requestedAt || null,
+          reviewedAt: a.reviewedAt || null,
+        }
+      }),
+      examAttempts: studentAttempts.map((a) => {
+        const paper = (db.papers || []).find((p) => p.id === a.paperId)
+        const matrix = (db.matrices || []).find((m) => m.id === paper?.matrixId)
+        const subject = (db.subjects || []).find((s) => s.id === matrix?.subjectId)
+        const scoreOnTen = a.score != null && a.maxScore > 0
+          ? Number(Math.min(10, Math.max(0, (Number(a.score) * 10) / Number(a.maxScore))).toFixed(2))
+          : null
+        return {
+          attemptId: a.id,
+          paperId: paper?.id || null,
+          paperTitle: matrix?.title || null,
+          examCode: paper?.examCode || null,
+          subjectName: subject?.name || null,
+          examType: matrix?.examType || null,
+          attemptNumber: a.attemptNumber || 1,
+          status: a.status,
+          score: a.score ?? null,
+          maxScore: a.maxScore ?? null,
+          scoreOnTen,
+          className: null,
+          teacherName: null,
+          gradedByName: null,
+          startedAt: a.startedAt || null,
+          submittedAt: a.submittedAt || null,
+          gradedAt: a.gradedAt || null,
+        }
+      }),
+      nameWarnings: [],
+      feedbacks: [],
+    })
+  },
   async createUser(body) {
     const db = read()
     if (db.users.some((item) => item.username === body.username)) return fail('Tên đăng nhập đã tồn tại', { username: 'Tên đăng nhập đã tồn tại' })

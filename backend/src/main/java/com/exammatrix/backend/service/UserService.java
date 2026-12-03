@@ -4,6 +4,7 @@ import com.exammatrix.backend.dto.request.CreateUserRequest;
 import com.exammatrix.backend.dto.request.UpdateUserRequest;
 import com.exammatrix.backend.dto.request.UpdateUserStatusRequest;
 import com.exammatrix.backend.dto.response.PageResponse;
+import com.exammatrix.backend.dto.response.UserDetailResponse;
 import com.exammatrix.backend.dto.response.UserResponse;
 import com.exammatrix.backend.entity.enums.UserStatus;
 
@@ -19,6 +20,8 @@ public interface UserService {
     );
 
     UserResponse getUserById(UUID id);
+
+    UserDetailResponse getUserDetailById(UUID id);
 
     UserResponse createUser(CreateUserRequest request);
 

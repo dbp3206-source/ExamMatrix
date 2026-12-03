@@ -176,15 +176,6 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private UserResponse convertToResponse(User user) {
-        return new UserResponse(
-            user.getId(),
-            user.getUsername(),
-            user.getEmail(),
-            user.getFullName(),
-            user.getRole().getName(),
-            user.getStatus(),
-            user.getCreatedAt(),
-            user.getUpdatedAt()
-        );
+        return UserResponse.from(user);
     }
 }

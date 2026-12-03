@@ -6,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -82,4 +84,8 @@ public interface StudentTeacherAssignmentRepository extends JpaRepository<Studen
     );
 
     long countByTeacherClass_IdAndStatus(UUID classId, StudentAssignmentStatus status);
+
+    @EntityGraph(attributePaths = {"teacher", "teacherClass", "reviewedBy"})
+    @Query("select a from StudentTeacherAssignment a where a.student.id = :studentId order by a.requestedAt desc")
+    java.util.List<StudentTeacherAssignment> findDetailedByStudentId(@Param("studentId") UUID studentId);
 }

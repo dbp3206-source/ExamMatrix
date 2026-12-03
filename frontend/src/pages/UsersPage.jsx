@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, History, Lock, Plus, Search, Unlock } from 'lucide-react'
+import { AlertTriangle, Eye, History, Lock, Plus, Search, Unlock } from 'lucide-react'
 import { toast } from 'sonner'
 import { api } from '@/api/service'
 import { useAuth } from '@/auth/AuthContext'
-import { isAnyAdminRole, roleLabel } from '@/constants'
+import { authMethodMeta, isAnyAdminRole, roleLabel } from '@/constants'
 import { formatDate, formatDateTime } from '@/utils'
 import { validateBcryptPasswordLength } from '@/utils/passwordValidation'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState, ErrorState, FieldError, LoadingState, PageHeader, Pagination } from '@/components/common/StateFeedback'
+import UserDetailDialog from '@/components/users/UserDetailDialog'
 
 function getInitials(fullName) {
   const trimmed = fullName?.trim()
@@ -176,6 +177,7 @@ function StudentNameWarningDialog({ student, onClose }) {
     mutationFn: (payload) => api.sendStudentNameWarning(student.id, payload),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['user-name-warnings', student.id] })
+      queryClient.invalidateQueries({ queryKey: ['user-detail', student.id] })
       toast.success(
         res?.emailDelivered
           ? `Đã gửi cảnh báo đổi tên trong hệ thống và qua email tới ${student.fullName}`
@@ -288,6 +290,7 @@ export default function UsersPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
+  const [detailTarget, setDetailTarget] = useState(null)
   const [warningTarget, setWarningTarget] = useState(null)
   const [filters, setFilters] = useState({ search: '', role: '', status: '', page: 0, size: 10 })
 
@@ -304,6 +307,7 @@ export default function UsersPage() {
     mutationFn: ({ id, status }) => api.updateUserStatus(id, status),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['user-detail', variables.id] })
       toast.success(variables.status === 'LOCKED' ? 'Đã khóa quyền truy cập tài khoản' : 'Đã mở khóa tài khoản thành công')
     },
     onError: (error) => toast.error(error.message || 'Không thể cập nhật trạng thái'),
@@ -328,7 +332,14 @@ export default function UsersPage() {
                 {getInitials(item.fullName)}
               </div>
               <div className="min-w-0 max-w-[240px]">
-                <div className="truncate font-bold text-slate-900" title={item.fullName}>{item.fullName}</div>
+                <button
+                  type="button"
+                  onClick={() => setDetailTarget(item)}
+                  className="block max-w-full truncate text-left font-bold text-slate-900 hover:text-indigo-700 hover:underline cursor-pointer"
+                  title={`Xem chi tiết ${item.fullName}`}
+                >
+                  {item.fullName}
+                </button>
                 <div className="truncate text-xs text-slate-500" title={item.email}>{item.email}</div>
               </div>
             </div>
@@ -338,15 +349,28 @@ export default function UsersPage() {
       {
         accessorKey: 'username',
         header: 'Tên đăng nhập',
-        meta: { headClassName: 'w-[190px]', cellClassName: 'w-[190px]' },
+        meta: { headClassName: 'w-[175px]', cellClassName: 'w-[175px]' },
         cell: ({ row }) => (
           <code
-            className="inline-block max-w-[170px] truncate rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 align-middle"
+            className="inline-block max-w-[160px] truncate rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800 align-middle"
             title={row.original.username}
           >
             {row.original.username}
           </code>
         ),
+      },
+      {
+        accessorKey: 'authMethod',
+        header: 'Đăng nhập',
+        meta: { headClassName: 'w-[120px] whitespace-nowrap', cellClassName: 'w-[120px] whitespace-nowrap' },
+        cell: ({ row }) => {
+          const meta = authMethodMeta(row.original.authMethod)
+          return (
+            <Badge className="whitespace-nowrap inline-flex items-center" variant={meta.variant}>
+              {meta.shortLabel}
+            </Badge>
+          )
+        },
       },
       {
         accessorKey: 'role',
@@ -380,17 +404,39 @@ export default function UsersPage() {
       {
         id: 'actions',
         header: 'Thao tác',
-        meta: { headClassName: 'text-right whitespace-nowrap w-[240px]', cellClassName: 'text-right whitespace-nowrap w-[240px]' },
+        meta: { headClassName: 'text-right whitespace-nowrap min-w-[270px]', cellClassName: 'text-right whitespace-nowrap min-w-[270px]' },
         cell: ({ row }) => {
           const item = row.original
+          const viewButton = (
+            <Button
+              variant="outline"
+              size="sm"
+              className="whitespace-nowrap"
+              onClick={() => setDetailTarget(item)}
+            >
+              <Eye className="h-3.5 w-3.5 text-indigo-600" />
+              Chi tiết
+            </Button>
+          )
           if (item.id === user?.id) {
-            return <span className="text-xs font-medium text-slate-400">Tài khoản hiện tại</span>
+            return (
+              <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                <span className="text-xs font-medium text-slate-400">Tài khoản hiện tại</span>
+                {viewButton}
+              </div>
+            )
           }
           if (isUserAdminOnly && item.role === 'ADMIN') {
-            return <span className="text-xs font-medium text-slate-400">Được bảo vệ</span>
+            return (
+              <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
+                <span className="text-xs font-medium text-slate-400">Được bảo vệ</span>
+                {viewButton}
+              </div>
+            )
           }
           return (
             <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+              {viewButton}
               {item.role === 'STUDENT' && (
                 <Button
                   variant="outline"
@@ -503,6 +549,9 @@ export default function UsersPage() {
       )}
 
       {open && <UserFormDialog onClose={() => setOpen(false)} />}
+      {detailTarget && (
+        <UserDetailDialog userSummary={detailTarget} onClose={() => setDetailTarget(null)} />
+      )}
       {warningTarget && (
         <StudentNameWarningDialog student={warningTarget} onClose={() => setWarningTarget(null)} />
       )}

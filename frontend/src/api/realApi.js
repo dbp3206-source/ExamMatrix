@@ -16,6 +16,7 @@ export const realApi = {
   getRoles: () => unwrap(http.get('/roles')),
   getUsers: (params) => unwrap(http.get('/users', { params })),
   getUser: (id) => unwrap(http.get(`/users/${id}`)),
+  getUserDetail: (id) => unwrap(http.get(`/users/${id}/detail`)),
   createUser: (body) => unwrap(http.post('/users', body)),
   updateUser: (id, body) => unwrap(http.patch(`/users/${id}`, body)),
   updateUserStatus: (id, status) => unwrap(http.patch(`/users/${id}/status`, { status })),

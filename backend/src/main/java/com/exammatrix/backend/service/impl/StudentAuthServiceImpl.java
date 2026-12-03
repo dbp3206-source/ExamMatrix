@@ -131,16 +131,7 @@ public class StudentAuthServiceImpl implements StudentAuthService {
     private AuthResponse createSession(User savedUser) {
         String token = jwtService.generateToken(savedUser);
 
-        UserResponse userResponse = new UserResponse(
-                savedUser.getId(),
-                savedUser.getUsername(),
-                savedUser.getEmail(),
-                savedUser.getFullName(),
-                savedUser.getRole().getName(),
-                savedUser.getStatus(),
-                savedUser.getCreatedAt(),
-                savedUser.getUpdatedAt()
-        );
+        UserResponse userResponse = UserResponse.from(savedUser);
 
         return new AuthResponse(
                 token,

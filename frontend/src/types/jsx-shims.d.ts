@@ -29,6 +29,7 @@ declare module '@/components/ui/dialog' {
   export function DialogContent(props: HTMLAttributes<HTMLDivElement> & { wide?: boolean; children?: ReactNode }): ReactNode
   export function DialogHeader(props: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }): ReactNode
   export function DialogTitle(props: HTMLAttributes<HTMLHeadingElement> & { children?: ReactNode }): ReactNode
+  export function DialogDescription(props: HTMLAttributes<HTMLParagraphElement> & { children?: ReactNode }): ReactNode
   export function DialogFooter(props: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }): ReactNode
 }
 
@@ -54,10 +55,20 @@ declare module '@/components/ui/textarea' {
 
 declare module '@/components/ui/tabs' {
   import type { HTMLAttributes, ReactNode } from 'react'
-  export function Tabs(props: { value?: string; onValueChange?: (value: string) => void; className?: string; children?: ReactNode }): ReactNode
+  export function Tabs(props: { value?: string; defaultValue?: string; onValueChange?: (value: string) => void; className?: string; children?: ReactNode }): ReactNode
   export function TabsList(props: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }): ReactNode
   export function TabsTrigger(props: HTMLAttributes<HTMLButtonElement> & { value: string; children?: ReactNode }): ReactNode
   export function TabsContent(props: HTMLAttributes<HTMLDivElement> & { value: string; children?: ReactNode }): ReactNode
+}
+
+declare module '@/components/ui/table' {
+  import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react'
+  export function Table(props: HTMLAttributes<HTMLTableElement> & { containerClassName?: string; children?: ReactNode }): ReactNode
+  export function TableHeader(props: HTMLAttributes<HTMLTableSectionElement> & { children?: ReactNode }): ReactNode
+  export function TableBody(props: HTMLAttributes<HTMLTableSectionElement> & { children?: ReactNode }): ReactNode
+  export function TableRow(props: HTMLAttributes<HTMLTableRowElement> & { children?: ReactNode }): ReactNode
+  export function TableHead(props: ThHTMLAttributes<HTMLTableCellElement> & { children?: ReactNode }): ReactNode
+  export function TableCell(props: TdHTMLAttributes<HTMLTableCellElement> & { children?: ReactNode }): ReactNode
 }
 
 declare module '@/components/ui/data-table' {

@@ -13,6 +13,10 @@ import java.util.UUID;
 public interface UserVisitSessionRepository extends JpaRepository<UserVisitSession, UUID> {
     Optional<UserVisitSession> findFirstByUser_IdOrderByLastActivityAtDesc(UUID userId);
 
+    long countByUser_Id(UUID userId);
+
+    List<UserVisitSession> findTop10ByUser_IdOrderByLastActivityAtDesc(UUID userId);
+
     @Query("""
             SELECT s.visitDate, s.roleName, COUNT(s.id)
             FROM UserVisitSession s
